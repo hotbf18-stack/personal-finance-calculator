@@ -1,6 +1,7 @@
 import streamlit as st
 import numpy as np
 import plotly.express as px
+import pandas as pd  # Explicit import added for clarity
 
 st.set_page_config(page_title="Personal Finance Calculator", layout="centered")
 st.title("💰 Personal Finance Calculator")
@@ -10,16 +11,16 @@ tabs = st.tabs(["Monthly Budget", "Savings Growth", "Loan Calculator", "Retireme
 
 with tabs[0]:
     st.header("Monthly Budget Planner")
-    income = st.number_input("Monthly Income (after tax)", min_value=0.0, value=3000.0, step=100.0)
+    income = st.number_input("Monthly Income (after tax)", min_value=0.0, value=3000.0, step=100.0, key="budget_income")
     col1, col2 = st.columns(2)
     with col1:
-        rent = st.number_input("Rent/Mortgage", min_value=0.0, value=1000.0)
-        food = st.number_input("Food/Groceries", min_value=0.0, value=400.0)
-        transport = st.number_input("Transportation", min_value=0.0, value=200.0)
+        rent = st.number_input("Rent/Mortgage", min_value=0.0, value=1000.0, key="rent")
+        food = st.number_input("Food/Groceries", min_value=0.0, value=400.0, key="food")
+        transport = st.number_input("Transportation", min_value=0.0, value=200.0, key="transport")
     with col2:
-        utilities = st.number_input("Utilities", min_value=0.0, value=150.0)
-        entertainment = st.number_input("Entertainment", min_value=0.0, value=200.0)
-        other = st.number_input("Other Expenses", min_value=0.0, value=300.0)
+        utilities = st.number_input("Utilities", min_value=0.0, value=150.0, key="utilities")
+        entertainment = st.number_input("Entertainment", min_value=0.0, value=200.0, key="ent")
+        other = st.number_input("Other Expenses", min_value=0.0, value=300.0, key="other")
     
     total_expenses = rent + food + transport + utilities + entertainment + other
     savings = income - total_expenses
@@ -40,32 +41,32 @@ with tabs[0]:
             "Category": ["Rent/Mortgage", "Food", "Transport", "Utilities", "Entertainment", "Other", "Savings"],
             "Amount": [rent, food, transport, utilities, entertainment, other, max(savings, 0)]
         }
-        fig = px.pie(data, values="Amount", names="Category", title="Monthly Budget Breakdown")
+        df_pie = pd.DataFrame(data)
+        fig = px.pie(df_pie, values="Amount", names="Category", title="Monthly Budget Breakdown")
         st.plotly_chart(fig, use_container_width=True)
 
 with tabs[1]:
     st.header("Savings Growth (Compound Interest)")
-    principal = st.number_input("Initial Amount ($)", min_value=0.0, value=10000.0, step=1000.0)
-    monthly_add = st.number_input("Monthly Contribution ($)", min_value=0.0, value=500.0, step=50.0)
-    rate = st.slider("Annual Interest Rate (%)", 0.0, 20.0, 7.0) / 100
-    years = st.slider("Years to Grow", 1, 40, 10)
+    principal = st.number_input("Initial Amount ($)", min_value=0.0, value=10000.0, step=1000.0, key="principal")
+    monthly_add = st.number_input("Monthly Contribution ($)", min_value=0.0, value=500.0, step=50.0, key="monthly_add")
+    rate = st.slider("Annual Interest Rate (%)", 0.0, 20.0, 7.0, key="rate_savings") / 100
+    years = st.slider("Years to Grow", 1, 40, 10, key="years_savings")
     
     months = years * 12
     monthly_rate = rate / 12
     
-    # Future value of initial + monthly contributions
+    # Future value calculation
     if monthly_rate > 0:
         fv_principal = principal * (1 + monthly_rate)**months
-        fv_contrib = monthly_add * (( (1 + monthly_rate)**months - 1 ) / monthly_rate )
+        fv_contrib = monthly_add * (((1 + monthly_rate)**months - 1) / monthly_rate)
     else:
         fv_principal = principal
         fv_contrib = monthly_add * months
     total = fv_principal + fv_contrib
     
     st.metric("Projected Total Savings", f"${total:,.2f}")
-    st.progress(min(total / 1000000, 1.0))  # Progress toward $1M goal (capped)
     
-    # Simple bar
+    # Breakdown bar chart
     df_growth = pd.DataFrame({
         "Component": ["Initial Principal Growth", "Contributions Growth"],
         "Amount": [fv_principal, fv_contrib]
@@ -75,9 +76,9 @@ with tabs[1]:
 
 with tabs[2]:
     st.header("Loan Payment Calculator")
-    loan_amount = st.number_input("Loan Amount ($)", min_value=0.0, value=200000.0, step=5000.0)
-    annual_rate = st.slider("Annual Interest Rate (%)", 0.0, 20.0, 4.0) / 100
-    years = st.slider("Loan Term (years)", 1, 40, 30)
+    loan_amount = st.number_input("Loan Amount ($)", min_value=0.0, value=200000.0, step=5000.0, key="loan_amount")
+    annual_rate = st.slider("Annual Interest Rate (%)", 0.0, 20.0, 4.0, key="loan_rate") / 100
+    years = st.slider("Loan Term (years)", 1, 40, 30, key="loan_years")
     
     months = years * 12
     monthly_rate = annual_rate / 12
@@ -103,11 +104,11 @@ with tabs[2]:
 
 with tabs[3]:
     st.header("Retirement Savings Projection")
-    current_age = st.number_input("Current Age", min_value=18, max_value=100, value=30)
-    retire_age = st.number_input("Retirement Age", min_value=current_age + 1, max_value=100, value=65)
-    current_savings = st.number_input("Current Retirement Savings ($)", min_value=0.0, value=50000.0)
-    monthly_contrib = st.number_input("Monthly Contribution ($)", min_value=0.0, value=500.0)
-    annual_return = st.slider("Expected Annual Return (%)", 0.0, 15.0, 7.0) / 100
+    current_age = st.number_input("Current Age", min_value=18, max_value=100, value=30, key="current_age")
+    retire_age = st.number_input("Retirement Age", min_value=current_age + 1, max_value=100, value=65, key="retire_age")
+    current_savings = st.number_input("Current Retirement Savings ($)", min_value=0.0, value=50000.0, key="current_savings")
+    monthly_contrib = st.number_input("Monthly Contribution ($)", min_value=0.0, value=500.0, key="monthly_contrib")
+    annual_return = st.slider("Expected Annual Return (%)", 0.0, 15.0, 7.0, key="return_rate") / 100
     
     years = retire_age - current_age
     months = years * 12
@@ -115,17 +116,13 @@ with tabs[3]:
     
     if monthly_rate > 0:
         fv_current = current_savings * (1 + monthly_rate)**months
-        fv_contrib = monthly_contrib * (( (1 + monthly_rate)**months - 1 ) / monthly_rate )
+        fv_contrib = monthly_contrib * (((1 + monthly_rate)**months - 1) / monthly_rate)
     else:
         fv_current = current_savings
         fv_contrib = monthly_contrib * months
     projected = fv_current + fv_contrib
     
     st.metric("Projected Retirement Savings", f"${projected:,.2f}")
-    if projected > 1000000:
-        st.success("You're on track for a comfortable retirement!")
-    else:
-        st.warning("Consider increasing contributions or return expectations.")
     
     df_retire = pd.DataFrame({
         "Source": ["Current Savings Growth", "Future Contributions"],
@@ -134,4 +131,4 @@ with tabs[3]:
     fig = px.bar(df_retire, x="Source", y="Amount", title="Retirement Savings Breakdown")
     st.plotly_chart(fig, use_container_width=True)
 
-st.caption("All calculations use standard financial formulas with numpy. Results are estimates — consult a financial advisor for real planning.")
+st.caption("All calculations use standard financial formulas. Results are estimates — consult a financial advisor for real planning.")
